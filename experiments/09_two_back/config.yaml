@@ -14,21 +14,22 @@ kept_steps: 5          # the turn must not move during the first steps of a patt
 settle_steps: 15       # steps from the arrival of a pattern until the next turn must be shown
 
 shortest_gap: 20       # steps from one pattern to the next
-# Training moves to the next stage once the target is reached
+# Training moves to the next stage once the target is reached. The target is the share of
+# scored steps at which both outputs are correct. silence is the share of pauses without
+# any background spikes
 stages:
-  - {signals: 1, longest_gap: 25}
-  - {signals: 2, longest_gap: 25}
-  - {signals: 4, longest_gap: 25}
-  - {signals: 4, longest_gap: 40}
-  - {signals: 4, longest_gap: 80}
+  - {signals: 1, longest_gap: 25, silence: 0.0, learning_rate: 0.003, updates: 1500, target: 0.998}
+  - {signals: 2, longest_gap: 25, silence: 0.0, learning_rate: 0.003, updates: 1500, target: 0.998}
+  - {signals: 4, longest_gap: 25, silence: 0.0, learning_rate: 0.003, updates: 1500, target: 0.998}
+  - {signals: 4, longest_gap: 40, silence: 0.5, learning_rate: 0.001, updates: 500, target: 0.9995}
+  - {signals: 4, longest_gap: 80, silence: 0.5, learning_rate: 0.0005, updates: 700, target: 0.9995}
+  - {signals: 3, longest_gap: 160, silence: 0.5, learning_rate: 0.0003, updates: 700, target: 0.9995}
 
 training:
-  updates: 1500        # at most, for each stage
   batch_size: 64
-  learning_rate: 0.003
   max_gradient_norm: 1.0
-target_accuracy: 0.998 # share of scored steps at which both outputs are correct
 lowest_accuracy: 0.9   # below this, later stages are skipped
+good_accuracy: 0.995   # train.py warns if the last stage ends below this
 
 test_groups: [1, 4, 8]
 test_gaps: [20, 40, 80, 160]

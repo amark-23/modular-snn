@@ -1,0 +1,24 @@
+# The trained blocks, relative to this folder
+switch_folder: ../07_fast_switch/data
+comparator_folder: ../08_pattern_stream/data
+turn_taker_folder: ../09_two_back/data
+
+# Wires of the turn-taker that a change of rule may drive. calibrate.py picks the best number
+calibration:
+  change_wires: [1, 2, 3, 4, 5, 6, 7, 8]
+  events_per_trial: 8
+  gap_range: [25, 60]
+  trials: 1000
+  lowest_share: 0.9    # of events handled correctly, for the least reliable kind of event
+
+test_groups: [1, 4, 8]
+test_gaps: [25, 40, 80]
+test_blocks: 4         # the rule changes three times
+patterns_per_block: 4
+test_trials: 1000
+control_groups: 4      # for the network of experiment 08 and for the cut memory
+position_gap: 40
+
+seeds:
+  calibration: 1
+  test_trials: 2

@@ -30,22 +30,26 @@ def build_task(stage: dict, config: dict) -> TurnTask:
         gap_range=(config["shortest_gap"], stage["longest_gap"]),
         kept_steps=config["kept_steps"],
         settle_steps=config["settle_steps"],
+        silence_probability=stage["silence"],
     )
 
 
 def build_trainer(config: dict) -> Trainer:
+    first = config["stages"][0]
     torch.manual_seed(config["seeds"]["weights"])
     return Trainer(
         model=build_turn_taker(config),
-        task=build_task(config["stages"][0], config),
+        task=build_task(first, config),
         loss=HeldValueLoss(**config["reading"]),
-        config=TrainingConfig(**config["training"]),
+        config=TrainingConfig(
+            updates=first["updates"], learning_rate=first["learning_rate"], **config["training"]
+        ),
         generator=torch.Generator().manual_seed(config["seeds"]["training_trials"]),
     )
 
 
 def train_stages(
-    trainer: Trainer, stages: list[dict], updates: int, config: dict
+    trainer: Trainer, stages: list[dict], config: dict, most_updates: int | None = None
 ) -> tuple[dict[str, list[float]], float, bool]:
     """Returns the losses of each stage, the last accuracy, and whether all stages ran."""
     losses = {}
@@ -53,13 +57,14 @@ def train_stages(
         name = f"{stage['signals']} signals, gaps up to {stage['longest_gap']}"
         print(f"\nStage {number} of {len(stages)}: {name}")
         trainer.task = build_task(stage, config)
+        trainer.set_learning_rate(stage["learning_rate"])
         generator = torch.Generator().manual_seed(config["seeds"]["progress_trials"])
         losses[f"stage_{number}"], accuracy = train_to_target(
             trainer,
             trainer.task.sample(PROGRESS_TRIALS, generator),
             held_value_scorer(**config["reading"]),
-            config["target_accuracy"],
-            updates,
+            stage["target"],
+            min(stage["updates"], most_updates or stage["updates"]),
         )
         if accuracy < config["lowest_accuracy"]:
             return losses, accuracy, False
@@ -68,7 +73,7 @@ def train_stages(
 
 def quick_check(config: dict) -> None:
     stages = config["stages"][:QUICK_STAGES]
-    _, accuracy, finished = train_stages(build_trainer(config), stages, QUICK_UPDATES, config)
+    _, accuracy, finished = train_stages(build_trainer(config), stages, config, QUICK_UPDATES)
     if finished and accuracy >= QUICK_ACCURACY:
         print("\nLearning has started. Run the full training: remove --quick.")
     else:
@@ -78,9 +83,7 @@ def quick_check(config: dict) -> None:
 
 def full_training(config: dict) -> None:
     trainer, seed = build_trainer(config), config["seeds"]["weights"]
-    losses, accuracy, finished = train_stages(
-        trainer, config["stages"], config["training"]["updates"], config
-    )
+    losses, accuracy, finished = train_stages(trainer, config["stages"], config)
     DATA.mkdir(exist_ok=True)
     torch.save(trainer.model.state_dict(), DATA / "turn_taker.pt")
     np.savez(DATA / "losses.npz", **losses)
@@ -88,9 +91,9 @@ def full_training(config: dict) -> None:
     print(f"\nSaved the turn-taker in {DATA}")
     if not finished:
         print(f"WARNING: stage {len(losses)} was not learned, so later stages were skipped.")
-    if accuracy < config["target_accuracy"]:
-        print(f"WARNING: the best accuracy was {100 * accuracy:.1f}%, below the target of")
-        print(f"{100 * config['target_accuracy']:.1f}%. You can still evaluate and plot.")
+    print(f"Best accuracy in the last stage: {100 * accuracy:.2f}%")
+    if accuracy < config["good_accuracy"]:
+        print(f"WARNING: this is below {100 * config['good_accuracy']:.1f}%.")
         print(f"To try other starting weights: python {__file__} --seed {seed + 1}")
 
 

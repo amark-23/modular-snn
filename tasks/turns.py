@@ -31,8 +31,13 @@ class TurnTask(Task):
         burst_steps: int = 5,
         burst_probability: float = 0.5,
         background_probability: float = 0.02,
+        silence_probability: float = 0.0,
     ) -> None:
-        """gap_range bounds the steps from the start of one signal to the start of the next."""
+        """gap_range bounds the steps from the start of one signal to the start of the next.
+
+        silence_probability is the chance that a pause between two signals has no
+        background spikes at all. The time before the first signal counts as a pause.
+        """
         super().__init__(in_size=channels, out_size=num_outputs)
         if not burst_steps <= kept_steps <= settle_steps <= gap_range[0] <= gap_range[1]:
             raise ValueError(
@@ -49,6 +54,7 @@ class TurnTask(Task):
         self.burst_steps = burst_steps
         self.burst_probability = burst_probability
         self.background_probability = background_probability
+        self.silence_probability = silence_probability
 
     def sample(self, num_trials: int, generator: torch.Generator) -> Batch:
         starts = random_starts(
@@ -65,13 +71,20 @@ class TurnTask(Task):
     def build(self, starts: Tensor, num_steps: int, generator: torch.Generator) -> Batch:
         """Make trials from the steps at which the signals start, (batch, signals)."""
         elapsed = torch.arange(num_steps).reshape(-1, 1, 1) - starts  # (time, batch, signals)
+        bursting = in_burst(elapsed, self.burst_steps).any(dim=2, keepdim=True)
         inputs = draw_spikes(
-            in_burst(elapsed, self.burst_steps).any(dim=2, keepdim=True),
+            bursting,
             self.in_size,
             self.burst_probability,
             self.background_probability,
             generator,
         )
+        if self.silence_probability > 0:
+            pauses = (len(starts), self.num_signals + 1)
+            silent = torch.rand(pauses, generator=generator) < self.silence_probability
+            current = (elapsed >= 0).sum(dim=2)  # number of signals so far: (time, batch)
+            inputs = inputs * (bursting | ~silent.gather(1, current.T).T.unsqueeze(2))
+
         passed = (elapsed >= self.kept_steps).sum(dim=2)
         labels = one_hot(passed % self.out_size, self.out_size).float()
         moving = (elapsed >= self.kept_steps) & (elapsed < self.settle_steps)

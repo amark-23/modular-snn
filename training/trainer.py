@@ -37,6 +37,11 @@ class Trainer:
         trainable = [p for p in model.parameters() if p.requires_grad]
         self.optimizer = torch.optim.Adam(trainable, lr=config.learning_rate)
 
+    def set_learning_rate(self, learning_rate: float) -> None:
+        """Replace the learning rate from here on."""
+        for group in self.optimizer.param_groups:
+            group["lr"] = learning_rate
+
     def train(self) -> list[float]:
         """Run every update and return the loss of each one."""
         return [self.update() for _ in range(self.config.updates)]

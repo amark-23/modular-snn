@@ -49,6 +49,8 @@ classDiagram
     MatchUnit o-- Component
     Component <|-- Router
     Router o-- Bank
+    Component <|-- CuedSelector
+    CuedSelector o-- MatchUnit
     Neuron <|-- LIFNeuron
     SpikingModule <|-- FeedforwardModule
     FeedforwardModule o-- Neuron
@@ -85,6 +87,8 @@ Each connection has a gate between 0 (blocked) and 1 (open). Changing gates rewi
 ## Routing by activity
 
 `Router` puts copies of a block behind gates and lets a selector open them. The selector is a spiking component with one output neuron per copy, so the activity of one block decides which other blocks receive the input.
+
+`CuedSelector` lets a cue decide how a selector behaves. A match unit holds the current rule and detects when it changes, and both act on a turn-taker. In front of a `Router`, a brief cue therefore rewires the network until the next one.
 
 ## Extending
 

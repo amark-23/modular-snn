@@ -35,3 +35,16 @@ def test_steps_in_between_are_not_scored():
 def test_rejects_signals_closer_than_the_settling_time():
     with pytest.raises(ValueError):
         noiseless(gap_range=(10, 30))
+
+
+def test_silent_pauses_have_no_background_spikes():
+    task = TurnTask(
+        num_signals=2, gap_range=(20, 30), kept_steps=5, settle_steps=15, silence_probability=1.0
+    )
+    starts = torch.tensor([[30, 60]])
+
+    inputs = task.build(starts, 90, torch.Generator().manual_seed(0)).inputs[:, 0].sum(dim=1)
+    bursts = [*range(30, 35), *range(60, 65)]
+
+    assert inputs[bursts].sum() > 0
+    assert inputs.sum() == inputs[bursts].sum()

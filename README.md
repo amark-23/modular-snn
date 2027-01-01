@@ -65,3 +65,4 @@ Each experiment folder contains:
 | [07](experiments/07_fast_switch/README.md) | Can a switch answer promptly and be rewritten? |
 | [08](experiments/08_pattern_stream/README.md) | Can the blocks compare each pattern in a stream with the one before? |
 | [09](experiments/09_two_back/README.md) | Can trained blocks be rewired for a new task without training them again? |
+| [10](experiments/10_cued_rules/README.md) | Can a cue switch one network between two tasks? |
