@@ -2,7 +2,7 @@ import torch
 from torch import Tensor
 
 from tasks.base import Batch, Task
-from tasks.bursts import draw_spikes, in_burst
+from tasks.bursts import draw_spikes, in_burst, random_starts
 
 NOT_SCORED = -1.0
 
@@ -47,11 +47,15 @@ class ValueStreamTask(Task):
         self.background_probability = background_probability
 
     def sample(self, num_trials: int, generator: torch.Generator) -> Batch:
-        shape = (num_trials, self.num_values)
-        values = torch.randint(2, shape, generator=generator).bool()
-        gaps = torch.randint(self.gap_range[0], self.gap_range[1] + 1, shape, generator=generator)
-        jitter = torch.randint(self.lead_jitter + 1, (num_trials, 1), generator=generator)
-        starts = self.lead_steps + jitter + gaps.cumsum(dim=1) - gaps[:, :1]
+        values = torch.randint(2, (num_trials, self.num_values), generator=generator).bool()
+        starts = random_starts(
+            num_trials,
+            self.num_values,
+            self.gap_range,
+            self.lead_steps,
+            self.lead_jitter,
+            generator,
+        )
         num_steps = self.lead_steps + self.lead_jitter + self.num_values * self.gap_range[1]
         return self.build(values, starts, num_steps, generator)
 

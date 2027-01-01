@@ -3,6 +3,7 @@ from modsnn.networks.connection import Connection
 from modsnn.networks.match_unit import MatchState, MatchUnit
 from modsnn.networks.memory_block import MemoryBlock
 from modsnn.networks.network import Network, NetworkState
+from modsnn.networks.router import Router, RouterState
 
 __all__ = [
     "Bank",
@@ -12,4 +13,6 @@ __all__ = [
     "MemoryBlock",
     "Network",
     "NetworkState",
+    "Router",
+    "RouterState",
 ]

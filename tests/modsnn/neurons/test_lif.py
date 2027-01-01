@@ -53,3 +53,15 @@ def test_reset_subtracts_threshold():
 def test_rejects_non_positive_parameters(kwargs):
     with pytest.raises(ValueError):
         LIFNeuron(size=1, **kwargs)
+
+
+def test_full_reset_leaves_no_remainder():
+    """After one strong input, a partial reset keeps spiking and a full reset does not."""
+    inputs = torch.zeros(10, 1, 1)
+    inputs[0] = 5.0
+
+    partial = simulate(LIFNeuron(size=1), inputs).spikes
+    full = simulate(LIFNeuron(size=1, full_reset=True), inputs).spikes
+
+    assert partial.sum() > 1
+    assert full.flatten().tolist() == [1.0] + [0.0] * 9

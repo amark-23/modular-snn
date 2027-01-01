@@ -10,8 +10,9 @@ from modsnn.neurons.surrogate import FastSigmoid, SpikeFunction
 class LIFNeuron(Neuron):
     """Leaky integrate-and-fire neuron. Its state is the membrane potential.
 
-    Each step: leak, add the input current, spike at the threshold, then
-    subtract the threshold from the neurons that spiked.
+    Each step: leak, add the input current, spike at the threshold, then reset
+    the neurons that spiked. The reset subtracts the threshold, so strong input
+    leaves a remainder. With full_reset the potential returns to zero instead.
     """
 
     def __init__(
@@ -20,12 +21,14 @@ class LIFNeuron(Neuron):
         time_constant: float = 20.0,
         threshold: float = 1.0,
         spike_function: SpikeFunction | None = None,
+        full_reset: bool = False,
     ) -> None:
         """time_constant is in time steps; larger values leak more slowly."""
         super().__init__(size)
         if time_constant <= 0 or threshold <= 0:
             raise ValueError("time_constant and threshold must be positive")
         self.threshold = threshold
+        self.full_reset = full_reset
         self.spike_function = spike_function or FastSigmoid()
         self.register_buffer("decay", torch.tensor(math.exp(-1.0 / time_constant)))
 
@@ -40,4 +43,5 @@ class LIFNeuron(Neuron):
     def forward(self, inputs: Tensor, state: Tensor) -> tuple[Tensor, Tensor]:
         membrane = self.decay * state + inputs
         spikes = self.spike_function(membrane - self.threshold)
-        return spikes, membrane - spikes * self.threshold
+        removed = membrane if self.full_reset else self.threshold
+        return spikes, membrane - spikes * removed

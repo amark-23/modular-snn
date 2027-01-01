@@ -12,6 +12,7 @@ The teal path is the memory: what remains after the reset leaks and is added to 
 |---|---|
 | `time_constant` (τ) | Steps for `V` to fall to about 37% without input. Sets how long the neuron remembers. |
 | `threshold` (θ) | Potential at which the neuron spikes. |
+| `full_reset` | Off: a spike subtracts θ, and the remainder stays. On: a spike returns `V` to zero. |
 
 The leak per step is `decay = exp(−1/τ)`.
 

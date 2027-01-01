@@ -21,3 +21,18 @@ def draw_spikes(
         bursting, burst_probability, background_probability
     ).repeat_interleave(channels_per_group, dim=2)
     return (torch.rand(probability.shape, generator=generator) < probability).float()
+
+
+def random_starts(
+    num_trials: int,
+    num_items: int,
+    gap_range: tuple[int, int],
+    lead_steps: int,
+    lead_jitter: int,
+    generator: torch.Generator,
+) -> Tensor:
+    """Steps at which the items of a stream arrive, (batch, items), with random gaps."""
+    shape = (num_trials, num_items)
+    gaps = torch.randint(gap_range[0], gap_range[1] + 1, shape, generator=generator)
+    jitter = torch.randint(lead_jitter + 1, (num_trials, 1), generator=generator)
+    return lead_steps + jitter + gaps.cumsum(dim=1) - gaps[:, :1]

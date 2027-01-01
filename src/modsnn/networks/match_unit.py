@@ -19,22 +19,32 @@ class MatchState:
 class MatchUnit(Component):
     """A memory and a comparator for one input group. It spikes when the two disagree.
 
-    The input is [wires to the memory, wires to the comparator, signal wires]. The
-    signal goes to both. The comparator also receives what the memory holds.
+    With routed wires the input is [wires to the memory, wires to the comparator, signal
+    wires]. Otherwise it is [wires, signal wires], and both blocks receive all of them.
+    The comparator also receives what the memory holds.
     """
 
     def __init__(
-        self, memory: Component, comparator: Component, channels: int, signal_channels: int
+        self,
+        memory: Component,
+        comparator: Component,
+        channels: int,
+        signal_channels: int,
+        routed: bool = True,
     ) -> None:
         """channels is the number of wires of the group."""
         if memory.in_size != channels + signal_channels:
             raise ValueError("the memory must read the group's wires and the signal wires")
         if comparator.in_size != memory.out_size + channels + signal_channels:
             raise ValueError("the comparator must read the memory, the group and the signal wires")
-        super().__init__(in_size=2 * channels + signal_channels, out_size=comparator.out_size)
+        super().__init__(
+            in_size=(2 if routed else 1) * channels + signal_channels,
+            out_size=comparator.out_size,
+        )
         self.memory = memory
         self.comparator = comparator
-        self.split_sizes = [channels, channels, signal_channels]
+        self.channels = channels
+        self.routed = routed
 
     def initial_state(self, batch_size: int) -> MatchState:
         reference = next(self.parameters())
@@ -45,7 +55,10 @@ class MatchUnit(Component):
         )
 
     def forward(self, inputs: Tensor, state: MatchState) -> tuple[Tensor, MatchState]:
-        to_memory, to_comparator, signal = inputs.split(self.split_sizes, dim=1)
+        to_memory = to_comparator = inputs[:, : self.channels]
+        signal = inputs[:, self.channels :]
+        if self.routed:
+            to_comparator, signal = signal[:, : self.channels], signal[:, self.channels :]
         held, memory_state = self.memory(torch.cat([to_memory, signal], dim=1), state.memory)
         spikes, comparator_state = self.comparator(
             torch.cat([state.held, to_comparator, signal], dim=1), state.comparator

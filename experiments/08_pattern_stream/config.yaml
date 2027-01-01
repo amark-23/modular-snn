@@ -1,0 +1,34 @@
+# The trained switch, relative to this folder
+switch_folder: ../07_fast_switch/data
+
+comparator:
+  hidden_neurons: 16
+  time_constant: 5     # every neuron forgets quickly
+  surrogate_slope: 5
+
+# A pattern counts as different if the output spikes more than threshold times
+# within the answer_steps that begin with its arrival
+answer_steps: 12
+spike_threshold: 2.5
+
+gap_range: [12, 40]    # steps from one pattern to the next in training
+patterns_per_trial: 4
+
+training:
+  updates: 4000        # at most
+  batch_size: 64
+  learning_rate: 0.003
+  max_gradient_norm: 1.0
+target_accuracy: 0.998 # share of patterns judged correctly
+
+test_groups: [1, 4, 8]
+test_gaps: [12, 20, 40, 80, 160]
+test_patterns_per_trial: 8
+test_trials: 1000
+loop_cut_groups: 4
+
+seeds:
+  weights: 0
+  training_trials: 1
+  test_trials: 2
+  progress_trials: 3

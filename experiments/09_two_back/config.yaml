@@ -1,0 +1,44 @@
+# The trained pattern blocks, relative to this folder
+unit_folder: ../08_pattern_stream/data
+
+turn_taker:
+  store_neurons: 64
+  time_constant: 5     # every neuron forgets quickly
+  surrogate_slope: 5
+
+# An output is on at a step if it spiked more than threshold times in the last window steps
+reading:
+  window: 3
+  threshold: 1.5
+kept_steps: 5          # the turn must not move during the first steps of a pattern
+settle_steps: 15       # steps from the arrival of a pattern until the next turn must be shown
+
+shortest_gap: 20       # steps from one pattern to the next
+# Training moves to the next stage once the target is reached
+stages:
+  - {signals: 1, longest_gap: 25}
+  - {signals: 2, longest_gap: 25}
+  - {signals: 4, longest_gap: 25}
+  - {signals: 4, longest_gap: 40}
+  - {signals: 4, longest_gap: 80}
+
+training:
+  updates: 1500        # at most, for each stage
+  batch_size: 64
+  learning_rate: 0.003
+  max_gradient_norm: 1.0
+target_accuracy: 0.998 # share of scored steps at which both outputs are correct
+lowest_accuracy: 0.9   # below this, later stages are skipped
+
+test_groups: [1, 4, 8]
+test_gaps: [20, 40, 80, 160]
+test_patterns_per_trial: 12
+test_trials: 1000
+control_groups: 4      # for the network of experiment 08 and for the cut loop
+position_gap: 20
+
+seeds:
+  weights: 0
+  training_trials: 1
+  test_trials: 2
+  progress_trials: 3

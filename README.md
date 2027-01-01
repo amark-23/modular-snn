@@ -63,3 +63,5 @@ Each experiment folder contains:
 | [05](experiments/05_switch_bank/README.md) | Can copies of one small trained block replace a larger one? |
 | [06](experiments/06_same_different/README.md) | Can trained blocks be combined to answer a question none was trained on? |
 | [07](experiments/07_fast_switch/README.md) | Can a switch answer promptly and be rewritten? |
+| [08](experiments/08_pattern_stream/README.md) | Can the blocks compare each pattern in a stream with the one before? |
+| [09](experiments/09_two_back/README.md) | Can trained blocks be rewired for a new task without training them again? |

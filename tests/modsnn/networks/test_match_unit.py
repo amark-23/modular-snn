@@ -37,3 +37,14 @@ def test_memory_input_reaches_the_comparator_one_step_later():
 def test_rejects_blocks_that_do_not_fit():
     with pytest.raises(ValueError, match="comparator"):
         MatchUnit(relay(2), relay(2), channels=1, signal_channels=1)
+
+
+def test_without_routing_both_blocks_read_the_same_wires():
+    shared = MatchUnit(relay(2), relay(3), channels=1, signal_channels=1, routed=False)
+    inputs = torch.zeros(10, 1, 2)
+    inputs[2, 0, 0] = 1.0
+
+    spikes = simulate(shared, inputs).spikes.flatten()
+
+    assert shared.in_size == 2
+    assert spikes.nonzero().flatten().tolist() == [2, 3]

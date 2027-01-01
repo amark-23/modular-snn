@@ -47,6 +47,8 @@ classDiagram
     Bank o-- Component
     Component <|-- MatchUnit
     MatchUnit o-- Component
+    Component <|-- Router
+    Router o-- Bank
     Neuron <|-- LIFNeuron
     SpikingModule <|-- FeedforwardModule
     FeedforwardModule o-- Neuron
@@ -79,6 +81,10 @@ Each connection has a gate between 0 (blocked) and 1 (open). Changing gates rewi
 ## Copies
 
 `Bank` runs several copies of one block side by side. Each copy reads its own share of the input and keeps its own state, and all of them use the same weights. A trained block can therefore be copied any number of times without training.
+
+## Routing by activity
+
+`Router` puts copies of a block behind gates and lets a selector open them. The selector is a spiking component with one output neuron per copy, so the activity of one block decides which other blocks receive the input.
 
 ## Extending
 
