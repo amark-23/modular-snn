@@ -42,11 +42,50 @@ python experiments/07_fast_switch/evaluate.py
 python experiments/07_fast_switch/plot.py
 ```
 
-## Figures
+## Results
 
-| File | Shows |
-|---|---|
-| `speed.png` | How soon each switch shows a value |
-| `stream.png` | Outputs and store neurons during a stream |
-| `accuracy.png` | Correct steps by the gap between values |
-| `learning.png` | Loss as the gaps grow longer |
+### Speed
+
+![Share of trials with the value shown, by steps since it arrived](figures/speed.png)
+
+| Trials with the value shown | Step 8 | Step 10 | Step 12 | Step 20 | Step 29 |
+|---|---|---|---|---|---|
+| New switch, first value | 79.9% | 100.0% | 100.0% | 100.0% | 100.0% |
+| New switch, value changes | 60.1% | 97.7% | 99.6% | 99.5% | 99.5% |
+| Switch of experiment 05, "on" | 0.6% | 0.7% | 1.0% | 52.5% | 98.7% |
+
+The new switch can be read about 12 steps earlier. The input itself lasts 5 steps, and the reading needs 2 spikes within 5 steps, so little of the remaining delay can be saved.
+
+### Following a stream
+
+![Outputs and store neurons while the values on, off, off, on, on, off arrive](figures/stream.png)
+
+The two outputs take turns, and both are quiet before the first value. Inside the store, three patterns of activity correspond to no value, on and off. When a value repeats, the store reacts briefly and the outputs stay as they are.
+
+### Duration
+
+![Share of steps with the correct value, by the gap between values](figures/accuracy.png)
+
+| Steps with the correct value | Gap 12 | Gap 20 | Gap 40 | Gap 80 | Gap 160, not trained |
+|---|---|---|---|---|---|
+| New switch | 99.6% | 99.7% | 99.7% | 99.7% | 99.6% |
+| Loop cut | 60.5% | 30.8% | 13.9% | 6.6% | 3.2% |
+
+With the loop cut, the outputs still respond to each value and then fall silent, so long gaps give the lowest scores.
+
+### Learning
+
+![Loss as the gaps grow longer](figures/learning.png)
+
+Training took 800 updates. The switch of experiment 05 took 3700.
+
+## Conclusions
+
+- Delay and ambiguity in the old switch came from what it was trained for. Scoring every step removed both.
+- One loop of fast neurons keeps three states apart, moves between them on a signal, and holds each of them for at least 160 steps.
+- Scoring every step also gives the network more feedback per trial, which may explain the shorter training.
+
+## Limits
+
+- One seed.
+- A value that changes is wrong in about 0.5% of trials, and such an error lasts until the next value.
