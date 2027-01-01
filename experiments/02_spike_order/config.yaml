@@ -1,0 +1,24 @@
+time_constants: [5, 20, 80]
+gaps: [5, 20, 80]
+surrogate_slope: 5   # gentle enough for silent neurons to keep learning
+
+# Background-only steps before the first burst can occur
+lead_steps: 400
+longer_lead_steps: 800   # control: accuracy should not depend on the lead-in
+
+training:
+  updates: 1000
+  batch_size: 64
+  learning_rate: 0.01
+
+test_trials: 2000
+
+seeds:
+  weights: 0
+  training_trials: 1
+  test_trials: 3
+
+# Saved for the trial figure
+example:
+  time_constant: 20
+  gap: 20

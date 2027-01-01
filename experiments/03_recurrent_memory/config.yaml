@@ -1,0 +1,30 @@
+network:
+  memory_neurons: 32
+  time_constant: 5     # every neuron forgets quickly
+  surrogate_slope: 5
+
+memories: [loop, no_loop]
+training_gaps: [5, 10, 20, 40, 80]   # one network goes through these in order
+gaps: [5, 20, 80]                     # saved and tested
+unseen_gap: 160        # tested with the networks trained on the longest gap
+
+# Background-only steps before the first burst can occur
+lead_steps: 100
+longer_lead_steps: 400 # control: accuracy should not depend on the lead-in
+
+# Steps after the last burst, long enough for every response to finish
+tail_steps: 100
+
+training:
+  updates: 400         # per gap
+  batch_size: 64
+  learning_rate: 0.003
+  max_gradient_norm: 1.0 # loops can produce sudden large updates that end learning
+
+test_trials: 2000
+
+seeds:
+  weights: 0
+  training_trials: 1
+  test_trials: 2
+  progress_trials: 3

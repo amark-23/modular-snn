@@ -1,0 +1,45 @@
+# The trained switch, relative to this folder
+switch_folder: ../05_switch_bank/data
+
+comparator:
+  hidden_neurons: 16
+  time_constant: 5     # every neuron forgets quickly
+  surrogate_slope: 5
+
+# One network for the whole task, for comparison
+ordinary:
+  groups: 4
+  store_neurons: 135   # as many neurons as 4 switches, 4 comparators and the collector
+  time_constant: 5
+  surrogate_slope: 5
+  # Never used in its training. One character per group: 1 is on, 0 is off.
+  held_out_patterns: ["0011", "0101", "1000", "1110"]
+
+lead_steps: 50         # background-only steps before the earliest pattern
+spike_threshold: 2.5   # the answer is "different" if the output spikes more often than this
+
+training:
+  batch_size: 64
+  learning_rate: 0.003
+  max_gradient_norm: 1.0
+comparator_training:
+  shortest_wait: 15    # the output of the switch needs about 10 steps to settle
+  longest_wait: 30     # the switch does the waiting, so longer waits are not needed
+  updates: 4000        # at most
+  target_accuracy: 0.999
+ordinary_training:
+  shortest_wait: 5
+  longest_waits: [10, 20, 40, 80]
+  updates: 1500        # at most, for each longest wait
+  target_accuracy: 0.98
+  lowest_accuracy: 0.8 # below this, longer waits are skipped
+
+test_groups: [1, 4, 8]
+test_waits: [5, 20, 80, 160]
+test_trials: 4000
+
+seeds:
+  weights: 0
+  training_trials: 1
+  test_trials: 2
+  progress_trials: 3

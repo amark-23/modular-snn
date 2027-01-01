@@ -1,0 +1,29 @@
+# One switch: a block that holds a single on or off
+switch:
+  store_neurons: 16
+  time_constant: 5     # every neuron forgets quickly
+  surrogate_slope: 5
+
+lead_steps: 50         # background-only steps before the earliest pattern
+shortest_wait: 5
+longest_waits: [10, 20, 40, 80]   # training moves to the next one once the target is reached
+spike_threshold: 2.5   # an output is on if it spikes more often than this after the signal
+
+training:
+  updates: 1000        # at most, for each longest wait; the last one always runs in full
+  batch_size: 64
+  learning_rate: 0.003
+  max_gradient_norm: 1.0
+target_accuracy: 0.999
+
+bank_sizes: [1, 4, 8, 32]         # copies of the trained switch
+compared_size: 4                  # the size that faces the block of experiment 04
+test_waits: [5, 20, 40, 80, 160]  # 160 is longer than any wait in training
+test_trials: 4000
+
+seeds:
+  weights: 0
+  training_trials: 1
+  test_trials: 2
+  progress_trials: 3
+  test_patterns: 4

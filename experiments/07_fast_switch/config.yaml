@@ -1,0 +1,35 @@
+switch:
+  store_neurons: 32
+  time_constant: 5     # every neuron forgets quickly
+  surrogate_slope: 5
+
+# An output is on at a step if it spiked more than threshold times in the last window steps
+reading:
+  window: 5
+  threshold: 1.5
+settle_steps: 10       # steps from the arrival of a value until the outputs must show it
+
+shortest_gap: 12       # steps from one value to the next
+longest_gaps: [20, 40, 80]   # training moves to the next one once the target is reached
+values_per_trial: 3
+
+training:
+  updates: 1500        # at most, for each longest gap
+  batch_size: 64
+  learning_rate: 0.003
+  max_gradient_norm: 1.0
+target_accuracy: 0.995 # share of scored steps at which both outputs are correct
+lowest_accuracy: 0.8   # below this, longer gaps are skipped
+
+test_gaps: [12, 20, 40, 80, 160]  # 160 is longer than any gap in training
+test_values_per_trial: 8          # longer streams than in training
+test_trials: 2000
+
+# The switch of experiment 05, relative to this folder, for comparison
+old_switch_folder: ../05_switch_bank/data
+
+seeds:
+  weights: 0
+  training_trials: 1
+  test_trials: 2
+  progress_trials: 3

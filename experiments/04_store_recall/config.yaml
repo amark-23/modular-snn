@@ -1,0 +1,29 @@
+groups: 4
+# Never used in training. One character per group: 1 is on, 0 is off.
+held_out_patterns: ["0011", "0101", "1000", "1110"]
+
+network:
+  memory_neurons: 64
+  time_constant: 5     # every neuron forgets quickly
+  surrogate_slope: 5
+
+lead_steps: 50         # background-only steps before the earliest pattern
+shortest_wait: 5
+longest_waits: [10, 20, 40, 80]   # training moves to the next one once the target is reached
+spike_threshold: 2.5   # an output is on if it spikes more often than this after the signal
+
+training:
+  updates: 1500        # at most, for each longest wait
+  batch_size: 64
+  learning_rate: 0.003
+  max_gradient_norm: 1.0
+target_accuracy: 0.98  # share of trials with the whole pattern correct
+
+test_waits: [5, 20, 40, 80, 160]  # 160 is longer than any wait in training
+test_trials: 2000
+
+seeds:
+  weights: 0
+  training_trials: 1
+  test_trials: 2
+  progress_trials: 3

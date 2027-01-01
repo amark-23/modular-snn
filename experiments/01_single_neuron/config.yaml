@@ -1,0 +1,22 @@
+threshold: 1.0
+
+# Panel a: constant input just below and above the minimum current
+constant_input:
+  time_constant: 20
+  steps: 150
+  relative_currents: [0.9, 1.5]   # multiples of the minimum current
+
+# Panel b: two equal pulses, separated by a gap
+pulse_pair:
+  time_constants: [5, 20, 80]
+  steps: 60
+  first_pulse: 10
+  gap: 10
+  amplitude: 0.65
+
+# Panel c: firing rate against input current
+firing_rate:
+  time_constants: [5, 20, 80]
+  steps: 2000
+  max_current: 0.4
+  points: 81
