@@ -27,12 +27,20 @@ modular-snn/
 │   ├── core/         Component contract and simulation loop
 │   ├── neurons/      neuron models and surrogate gradients
 │   ├── modules/      trainable modules built from neurons
-│   └── networks/     connections, gates and wiring
-├── tasks/          what the network is asked to do
+│   ├── networks/     generic wiring: connections, gates, copies, routing
+│   ├── ports/        the plug that modules share, and the body they plug into
+│   ├── central/      memory, comparison and instructions
+│   └── peripherals/  modules that plug into a port, one file each
+├── library/        trained blocks: their design, and loading their weights
+├── datasets/       recorded data: download and read
+├── tasks/          what the network is asked to do, by kind of input
+│   ├── audio/        recorded words
+│   └── memory/       patterns to store, compare, hold and recall
 ├── training/       how it learns: trainer, loss, evaluation
 ├── experiments/    one question per folder
 ├── tests/          one subfolder per package
-└── docs/           architecture, concepts and diagrams
+├── docs/           architecture, concepts and diagrams
+└── data/           downloaded files, not in git
 ```
 
 Each experiment folder contains:
@@ -66,3 +74,7 @@ Each experiment folder contains:
 | [08](experiments/08_pattern_stream/README.md) | Can the blocks compare each pattern in a stream with the one before? |
 | [09](experiments/09_two_back/README.md) | Can trained blocks be rewired for a new task without training them again? |
 | [10](experiments/10_cued_rules/README.md) | Can a cue switch one network between two tasks? |
+| [11](experiments/11_hold_recall/README.md) | Can a cue protect a memory and read it out? |
+| [12](experiments/12_plug_in/README.md) | Can a module be plugged in, swapped and removed without any change to the rest? |
+| [13](experiments/13_spoken_digits/README.md) | How alike are two recordings of one word, before any learning? |
+| [14](experiments/14_real_ear/README.md) | Can an ear learn one code per word, whoever speaks? |

@@ -65,3 +65,18 @@ def test_full_reset_leaves_no_remainder():
 
     assert partial.sum() > 1
     assert full.flatten().tolist() == [1.0] + [0.0] * 9
+
+
+def test_every_neuron_can_have_its_own_time_constant():
+    neuron = LIFNeuron(size=2, time_constant=[5.0, 20.0])
+
+    _, state = neuron(torch.zeros(1, 2), torch.tensor([[0.8, 0.8]]))
+
+    assert state[0].tolist() == pytest.approx(
+        [0.8 * math.exp(-1 / 5), 0.8 * math.exp(-1 / 20)], rel=1e-5
+    )
+
+
+def test_rejects_a_wrong_number_of_time_constants():
+    with pytest.raises(ValueError):
+        LIFNeuron(size=3, time_constant=[5.0, 20.0])

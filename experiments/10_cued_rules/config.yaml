@@ -1,8 +1,3 @@
-# The trained blocks, relative to this folder
-switch_folder: ../07_fast_switch/data
-comparator_folder: ../08_pattern_stream/data
-turn_taker_folder: ../09_two_back/data
-
 # Wires of the turn-taker that a change of rule may drive. calibrate.py picks the best number
 calibration:
   change_wires: [1, 2, 3, 4, 5, 6, 7, 8]

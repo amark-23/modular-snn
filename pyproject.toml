@@ -10,21 +10,30 @@ requires-python = ">=3.11"
 dependencies = ["torch>=2.2", "numpy"]
 
 [project.optional-dependencies]
-experiments = ["matplotlib", "pyyaml"]
+experiments = ["h5py", "matplotlib", "pyyaml"]
 dev = ["pytest", "ruff"]
 
 [tool.setuptools]
 packages = [
+    "datasets",
+    "library",
     "modsnn",
+    "modsnn.central",
     "modsnn.core",
     "modsnn.modules",
     "modsnn.networks",
     "modsnn.neurons",
+    "modsnn.peripherals",
+    "modsnn.ports",
     "tasks",
+    "tasks.audio",
+    "tasks.memory",
     "training",
 ]
 
 [tool.setuptools.package-dir]
+datasets = "datasets"
+library = "library"
 modsnn = "src/modsnn"
 tasks = "tasks"
 training = "training"
@@ -40,4 +49,4 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["modsnn", "tasks", "training"]
+known-first-party = ["datasets", "library", "modsnn", "tasks", "training"]

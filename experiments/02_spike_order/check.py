@@ -9,7 +9,8 @@ from pathlib import Path
 import torch
 import yaml
 
-from tasks import Batch, SpikeOrderTask
+from tasks import Batch
+from tasks.memory import SpikeOrderTask
 
 HERE = Path(__file__).parent
 TRAINING_TRIALS = 5_000

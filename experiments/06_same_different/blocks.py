@@ -6,8 +6,9 @@ from pathlib import Path
 import torch
 import yaml
 
+from modsnn.central import MatchUnit, MemoryBlock
 from modsnn.modules import FeedforwardModule
-from modsnn.networks import Bank, Connection, MatchUnit, MemoryBlock, Network
+from modsnn.networks import Bank, Connection, Network
 from modsnn.neurons import FastSigmoid, LIFNeuron
 
 HERE = Path(__file__).parent

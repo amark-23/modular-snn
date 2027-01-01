@@ -4,6 +4,8 @@ from dataclasses import dataclass, replace
 import torch
 from torch import Tensor
 
+NOT_SCORED = -1.0  # marks labels that the loss and the scores leave out
+
 
 @dataclass(frozen=True)
 class Batch:

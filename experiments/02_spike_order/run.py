@@ -10,7 +10,8 @@ import yaml
 from modsnn.core import simulate
 from modsnn.modules import FeedforwardModule
 from modsnn.neurons import FastSigmoid, LIFNeuron
-from tasks import Batch, SpikeOrderTask
+from tasks import Batch
+from tasks.memory import SpikeOrderTask
 from training import SpikeCountLoss, Trainer, TrainingConfig, evaluate
 
 HERE = Path(__file__).parent

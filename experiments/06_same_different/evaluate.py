@@ -9,9 +9,10 @@ import yaml
 from blocks import build_modular, build_ordinary, build_unit
 from task import RoutedTask, build_task
 
+from modsnn.central import MatchUnit
 from modsnn.core import Component, simulate
-from modsnn.networks import MatchUnit
-from tasks import SameDifferentTask, Task
+from tasks import Task
+from tasks.memory import SameDifferentTask
 
 HERE = Path(__file__).parent
 DATA = HERE / "data"

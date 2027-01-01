@@ -11,12 +11,11 @@ import torch
 import yaml
 from blocks import build_selector
 from torch import Tensor
-from trained_blocks import CHANNELS, read_settings
 
+from library import CHANNELS
+from modsnn.central import CuedSelector
 from modsnn.core import simulate
-from modsnn.networks import CuedSelector
-from tasks import TWO_BACK, CuedTurnTask
-from tasks.rules import follow_turns
+from tasks.memory import TWO_BACK, CuedTurnTask, follow_turns
 from training import recent_counts
 
 HERE = Path(__file__).parent
@@ -63,7 +62,6 @@ def event_shares(
 def main() -> None:
     config = yaml.safe_load((HERE / "config.yaml").read_text())
     calibration = config["calibration"]
-    read_settings((HERE / config["turn_taker_folder"]).resolve(), "09")
     task = build_task(config)
     generator = torch.Generator().manual_seed(config["seeds"]["calibration"])
     events = task.draw(calibration["trials"], generator)
@@ -72,7 +70,7 @@ def main() -> None:
     print("Events after which the turn is right")
     rows = []
     for wires in calibration["change_wires"]:
-        shares = event_shares(build_selector(wires, config), inputs, *events)
+        shares = event_shares(build_selector(wires), inputs, *events)
         rows.append({"change_wires": wires} | shares | {"lowest": min(shares.values())})
         text = "  ".join(f"{name} {100 * share:5.1f}%" for name, share in shares.items())
         print(f"  {wires} wires:  {text}", flush=True)

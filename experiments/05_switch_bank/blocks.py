@@ -1,8 +1,9 @@
 """The switch, and banks of copies of it."""
 
-from modsnn.networks import Bank, MemoryBlock
+from modsnn.central import MemoryBlock
+from modsnn.networks import Bank
 from modsnn.neurons import FastSigmoid, LIFNeuron
-from tasks import StoreRecallTask
+from tasks.memory import StoreRecallTask
 
 
 def build_switch(task: StoreRecallTask, settings: dict) -> MemoryBlock:

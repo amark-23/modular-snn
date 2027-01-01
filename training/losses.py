@@ -50,3 +50,48 @@ class HeldValueLoss(nn.Module):
         scored = labels != NOT_SCORED
         logits = self.sharpness * (recent_counts(spikes, self.window) - self.threshold)
         return F.binary_cross_entropy_with_logits(logits[scored], labels[scored])
+
+
+class CodeDistanceLoss(nn.Module):
+    """Codes of the same label should be alike, and codes of different labels should differ.
+
+    A digit is on above zero and off below. Two codes of the same label may differ in up to
+    same_within digits, and two of different labels must differ in other_beyond or more.
+    Only pairs that break this count. Outputs well beyond softness count as full digits.
+
+    balance is the weight of a third wish: every digit should be on about as often as off.
+    A digit that never changes says nothing about the label.
+    """
+
+    def __init__(
+        self, same_within: float, other_beyond: float, softness: float, balance: float = 0.0
+    ) -> None:
+        super().__init__()
+        if not 0 <= same_within < other_beyond or softness <= 0:
+            raise ValueError("same_within must be below other_beyond, and softness positive")
+        self.same_within = same_within
+        self.other_beyond = other_beyond
+        self.softness = softness
+        self.balance = balance
+
+    def forward(self, outputs: Tensor, labels: Tensor) -> Tensor:
+        """outputs is (time, batch, digits), of which the last step counts. labels is (batch,)."""
+        codes = torch.tanh(outputs[-1] / self.softness)
+        digits = codes.shape[1]
+        distances = (digits - codes @ codes.T) / 2
+        same = labels[:, None] == labels[None, :]
+        pairs = ~torch.eye(len(labels), dtype=torch.bool, device=labels.device)
+        too_far = F.relu(distances[same & pairs] - self.same_within) / digits
+        too_near = F.relu(self.other_beyond - distances[~same]) / digits
+        pair_loss = self._mean_square(too_far) + self._mean_square(too_near)
+        return pair_loss + self.balance * self._imbalance(outputs[-1])
+
+    def _imbalance(self, outputs: Tensor) -> Tensor:
+        """0 if every digit is on and off equally often, near 1 if no digit ever changes."""
+        scaled = outputs / self.softness
+        # Flattens more slowly than tanh, so that digits with very large outputs still learn
+        return (scaled / (1 + scaled.abs())).mean(dim=0).square().mean()
+
+    @staticmethod
+    def _mean_square(excess: Tensor) -> Tensor:
+        return excess.square().sum() / (excess > 0).sum().clamp(min=1)

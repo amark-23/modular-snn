@@ -5,7 +5,8 @@ from dataclasses import replace
 import torch
 from blocks import CHANNELS
 
-from tasks import Batch, SameDifferentTask, Task, all_patterns
+from tasks import Batch, Task
+from tasks.memory import SameDifferentTask, all_patterns
 
 
 class RoutedTask(Task):

@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from blocks import build_turn_taker
 
-from tasks import TurnTask
+from library import build_turn_taker
+from tasks.memory import TurnTask
 from training import HeldValueLoss, Trainer, TrainingConfig, held_value_scorer, train_to_target
 
 HERE = Path(__file__).parent
@@ -38,7 +38,7 @@ def build_trainer(config: dict) -> Trainer:
     first = config["stages"][0]
     torch.manual_seed(config["seeds"]["weights"])
     return Trainer(
-        model=build_turn_taker(config),
+        model=build_turn_taker(config["turn_taker"]),
         task=build_task(first, config),
         loss=HeldValueLoss(**config["reading"]),
         config=TrainingConfig(

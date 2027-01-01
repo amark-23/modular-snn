@@ -1,0 +1,54 @@
+steps: 120                  # 1.2 seconds. The code is read at the last step
+validation_voices: [3, 9]   # kept out of training, to follow its progress
+
+ear:
+  digits: 64
+  fast: 5                   # time constants in steps of 10 ms
+  slow: 20
+  code: 100
+  surrogate_slope: 5
+input_level: 0.5            # size of the inputs of every group, after its strength
+strength_recordings: 1000   # recordings used to choose the strengths
+
+# Bands run from high to low pitch. Every version has 192 listeners
+versions:
+  three_groups:
+    groups: [{bands: 23, neurons: 64}, {bands: 24, neurons: 64}, {bands: 23, neurons: 64}]
+    voice_changes: true
+  one_group:
+    groups: [{bands: 70, neurons: 192}]
+    voice_changes: true
+  no_voice_changes:
+    groups: [{bands: 23, neurons: 64}, {bands: 24, neurons: 64}, {bands: 23, neurons: 64}]
+    voice_changes: false
+
+voice_changes:
+  bands: 5                  # shift up or down by at most this many bands
+  speed: 0.2                # slower or faster by at most this share
+
+loss:                       # in digits
+  same_within: 4
+  other_beyond: 16
+  softness: 5
+  balance: 0.1              # weight of the wish that every digit is on half of the time
+port_limit: 8               # codes that differ in this many digits count as different
+
+words_per_batch: 16
+training:
+  batch_size: 128           # 8 recordings of every word in the batch
+  max_gradient_norm: 1.0
+stages:
+  - {learning_rate: 0.002, updates: 6000}
+  - {learning_rate: 0.0005, updates: 2000}
+  - {learning_rate: 0.0001, updates: 800}
+report_every: 250
+target: 0.995               # a stage ends early at this share of correct pairs
+
+fixed_rule: {slices: 8, ranges: 8}   # the code of experiment 13
+shown_version: three_groups
+shown_recordings: 4         # of every word and voice, in the picture of the codes
+
+seeds:
+  weights: 0
+  training_batches: 1
+  strengths: 2

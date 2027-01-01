@@ -10,19 +10,15 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from blocks import (
-    COLLECTOR_DELAY,
-    build_cued,
-    build_one_back,
-    build_selector,
-)
+from blocks import build_cued, build_one_back, build_selector
 from torch import Tensor
 from torch.nn.functional import pad
-from trained_blocks import CHANNELS, TURNS, comparator_settings
 
+from library import CHANNELS, COLLECTOR_DELAY, TURNS, answer_reading
+from modsnn.central import CuedSelector
 from modsnn.core import Component, simulate
-from modsnn.networks import CuedSelector
-from tasks import NOT_SCORED, ONE_BACK, TWO_BACK, CuedPatternTask, CuedStreams
+from tasks import NOT_SCORED
+from tasks.memory import ONE_BACK, TWO_BACK, CuedPatternTask, CuedStreams
 from training import recent_counts
 
 HERE = Path(__file__).parent
@@ -47,20 +43,20 @@ class Judgement:
         return self.correct[selected & (self.answers != NOT_SCORED)].mean().item()
 
 
-def calibrated_selector(config: dict) -> CuedSelector:
+def calibrated_selector() -> CuedSelector:
     path = DATA / "calibration.yaml"
     if not path.exists():
         raise SystemExit(f"Not calibrated yet.\nRun first: python {HERE / 'calibrate.py'}")
-    return build_selector(yaml.safe_load(path.read_text())["change_wires"], config)
+    return build_selector(yaml.safe_load(path.read_text())["change_wires"])
 
 
-def build_network(condition: str, groups: int, config: dict) -> Component:
+def build_network(condition: str, groups: int) -> Component:
     if condition == "experiment_08":
-        return build_one_back(groups, config)
-    selector = calibrated_selector(config)
+        return build_one_back(groups)
+    selector = calibrated_selector()
     if condition == "rule_cut":
         selector.rule.memory.cut_loop()
-    return build_cued(selector, groups, config)
+    return build_cued(selector, groups)
 
 
 def build_task(groups: int, gap: int, config: dict) -> CuedPatternTask:
@@ -69,14 +65,14 @@ def build_task(groups: int, gap: int, config: dict) -> CuedPatternTask:
         num_blocks=config["test_blocks"],
         patterns_per_block=config["patterns_per_block"],
         gap_range=(gap, gap),
-        answer_steps=comparator_settings(config)["answer_steps"],
+        answer_steps=answer_reading()["answer_steps"],
         channels_per_group=CHANNELS,
     )
 
 
 @torch.no_grad()
 def judge(network: Component, task: CuedPatternTask, config: dict) -> Judgement:
-    threshold = comparator_settings(config)["spike_threshold"]
+    threshold = answer_reading()["spike_threshold"]
     generator = torch.Generator().manual_seed(config["seeds"]["test_trials"])
     correct, answers, rules = [], [], []
     for _ in range(config["test_trials"] // TRIALS_AT_ONCE):
@@ -101,7 +97,7 @@ def test_networks(config: dict) -> tuple[list[dict], dict[str, np.ndarray]]:
     tests += [("experiment_08", controls), ("rule_cut", controls)]
     rows, positions = [], {}
     for condition, groups in tests:
-        network = build_network(condition, groups, config)
+        network = build_network(condition, groups)
         for gap in config["test_gaps"]:
             result = judge(network, build_task(groups, gap, config), config)
             comparable = torch.arange(result.correct.shape[1]) >= TURNS
@@ -153,7 +149,7 @@ def save_stream(config: dict) -> None:
         num_blocks=blocks,
         patterns_per_block=length,
         gap_range=(STREAM_GAP, STREAM_GAP),
-        answer_steps=comparator_settings(config)["answer_steps"],
+        answer_steps=answer_reading()["answer_steps"],
         lead_jitter=0,
         channels_per_group=CHANNELS,
     )
@@ -170,7 +166,7 @@ def save_stream(config: dict) -> None:
     )
     generator = torch.Generator().manual_seed(config["seeds"]["test_trials"])
     batch = task.build(streams, generator)
-    recording = simulate(build_network("cued", 1, config), batch.inputs)
+    recording = simulate(build_network("cued", 1), batch.inputs)
     routers = [state.components["comparators"] for state in recording.states]
     held = torch.stack([router.copies.held for router in routers])
     np.savez(

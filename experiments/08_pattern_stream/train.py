@@ -11,9 +11,10 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from blocks import CHANNELS, build_unit
+from blocks import build_unit
 
-from tasks import PatternStreamTask
+from library import CHANNELS
+from tasks.memory import PatternStreamTask
 from training import HeldValueLoss, Trainer, TrainingConfig, held_value_scorer, train_to_target
 
 HERE = Path(__file__).parent

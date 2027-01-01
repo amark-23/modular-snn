@@ -6,12 +6,14 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from blocks import CHANNELS, COLLECTOR_DELAY, build_network, build_unit
+from blocks import build_network, build_unit
 from torch.nn.functional import pad
 
+from library import CHANNELS, COLLECTOR_DELAY
+from modsnn.central import MatchUnit
 from modsnn.core import Component, simulate
-from modsnn.networks import MatchUnit
-from tasks import NOT_SCORED, PatternStreamTask
+from tasks import NOT_SCORED
+from tasks.memory import PatternStreamTask
 from training import recent_counts
 
 HERE = Path(__file__).parent
@@ -29,7 +31,7 @@ def load_unit(config: dict) -> MatchUnit:
     trained = yaml.safe_load(settings.read_text())
     changed = [
         key
-        for key in ("switch_folder", "comparator", "answer_steps", "spike_threshold")
+        for key in ("comparator", "answer_steps", "spike_threshold")
         if trained.get(key) != config[key]
     ]
     if changed:
@@ -79,7 +81,7 @@ def test_streams(config: dict) -> list[dict]:
         unit = load_unit(config)
         if condition == "loop_cut":
             unit.memory.cut_loop()
-        network = build_network(unit, groups, config, full_reset=condition != "partial_reset")
+        network = build_network(unit, groups, full_reset=condition != "partial_reset")
         for gap in config["test_gaps"]:
             for changed in changes:
                 task = PatternStreamTask(

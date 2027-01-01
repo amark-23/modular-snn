@@ -1,0 +1,13 @@
+# The code has one digit for every combination of time slice and frequency range
+time_slices: 8
+frequency_ranges: 8
+
+pairs: 20000           # of each kind
+port_limit: 8          # two codes that differ in this many digits count as different
+
+shown_words: 3         # in the picture of the sounds
+shown_speakers: 3
+
+seeds:
+  pairs: 1
+  shown: 0

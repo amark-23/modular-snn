@@ -1,26 +1,14 @@
-"""The new switch, and the old one for comparison."""
+"""The switch of experiment 05, for comparison."""
 
 from pathlib import Path
 
 import torch
 import yaml
 
-from modsnn.networks import MemoryBlock
-from modsnn.neurons import FastSigmoid, LIFNeuron
+from library import build_switch
+from modsnn.central import MemoryBlock
 
 HERE = Path(__file__).parent
-CHANNELS = 8  # wires of the group, and wires of the signal
-
-
-def build_switch(settings: dict, outputs: int) -> MemoryBlock:
-    def neurons(size: int) -> LIFNeuron:
-        return LIFNeuron(
-            size=size,
-            time_constant=settings["time_constant"],
-            spike_function=FastSigmoid(settings["surrogate_slope"]),
-        )
-
-    return MemoryBlock(2 * CHANNELS, settings["store_neurons"], outputs, neurons)
 
 
 def load_old_switch(config: dict) -> MemoryBlock | None:

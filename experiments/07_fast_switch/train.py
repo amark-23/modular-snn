@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from blocks import build_switch
 
-from tasks import ValueStreamTask
+from library import build_switch
+from tasks.memory import ValueStreamTask
 from training import HeldValueLoss, Trainer, TrainingConfig, held_value_scorer, train_to_target
 
 HERE = Path(__file__).parent
@@ -34,7 +34,7 @@ def build_task(longest_gap: int, config: dict) -> ValueStreamTask:
 def build_trainer(config: dict) -> Trainer:
     torch.manual_seed(config["seeds"]["weights"])
     return Trainer(
-        model=build_switch(config["switch"], outputs=2),
+        model=build_switch(config["switch"]),
         task=build_task(config["longest_gaps"][0], config),
         loss=HeldValueLoss(**config["reading"]),
         config=TrainingConfig(**config["training"]),

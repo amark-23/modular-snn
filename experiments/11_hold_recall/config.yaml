@@ -1,0 +1,21 @@
+# A recalled value is read from the last window steps before the next cue.
+# An output is on if it spiked more than threshold times
+recall_reading:
+  window: 5
+  threshold: 1.5
+recall_read_step: 24   # steps after the cue
+
+test_groups: [1, 4, 8]
+test_gaps: [25, 40, 80]
+# Each stream repeats these blocks. The number is how many patterns follow the cue
+blocks:
+  - [store, 4]
+  - [hold, 4]
+  - [recall, 0]
+repeats: 2
+test_trials: 1000
+control_groups: 4      # for the network that ignores hold
+position_gap: 40
+
+seeds:
+  test_trials: 2

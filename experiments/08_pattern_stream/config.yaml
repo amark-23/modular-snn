@@ -1,6 +1,3 @@
-# The trained switch, relative to this folder
-switch_folder: ../07_fast_switch/data
-
 comparator:
   hidden_neurons: 16
   time_constant: 5     # every neuron forgets quickly

@@ -10,7 +10,8 @@ from network import build_network
 
 from modsnn.core import simulate
 from modsnn.networks import Network
-from tasks import Batch, SpikeOrderTask
+from tasks import Batch
+from tasks.memory import SpikeOrderTask
 from training import evaluate
 
 HERE = Path(__file__).parent

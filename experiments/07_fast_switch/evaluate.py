@@ -6,11 +6,12 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from blocks import CHANNELS, build_switch, load_old_switch
+from blocks import load_old_switch
 
+from library import CHANNELS, build_switch
+from modsnn.central import MemoryBlock
 from modsnn.core import simulate
-from modsnn.networks import MemoryBlock
-from tasks import ValueStreamTask
+from tasks.memory import ValueStreamTask
 from training import held_value_scorer, recent_counts
 
 HERE = Path(__file__).parent
@@ -34,7 +35,7 @@ def load_switch(config: dict) -> MemoryBlock:
             f"The switch was trained with a different {', '.join(changed)}. "
             f"Train again: python {HERE / 'train.py'}"
         )
-    switch = build_switch(config["switch"], outputs=2)
+    switch = build_switch(config["switch"])
     switch.load_state_dict(torch.load(weights))
     return switch.requires_grad_(False)
 

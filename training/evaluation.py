@@ -7,7 +7,8 @@ from modsnn.core import Component, simulate
 from tasks import NOT_SCORED, Batch
 from training.losses import recent_counts
 
-Scorer = Callable[[Component, Batch], tuple[float, float]]  # accuracy and spikes per trial
+# Gives the accuracy, and a number of spikes to spot a silent network
+Scorer = Callable[[Component, Batch], tuple[float, float]]
 
 
 @dataclass(frozen=True)

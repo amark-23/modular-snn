@@ -11,7 +11,8 @@ from task import build_task, is_held_out
 
 from modsnn.core import simulate
 from modsnn.networks import Network
-from tasks import Batch, all_patterns
+from tasks import Batch
+from tasks.memory import all_patterns
 from training import evaluate_pattern
 
 HERE = Path(__file__).parent

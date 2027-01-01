@@ -1,6 +1,3 @@
-# The trained pattern blocks, relative to this folder
-unit_folder: ../08_pattern_stream/data
-
 turn_taker:
   store_neurons: 64
   time_constant: 5     # every neuron forgets quickly

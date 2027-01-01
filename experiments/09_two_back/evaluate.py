@@ -9,22 +9,16 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from blocks import (
-    CHANNELS,
-    COLLECTOR_DELAY,
-    TURNS,
-    build_one_back,
-    build_turn_taker,
-    build_two_back,
-    load_unit,
-)
+from blocks import build_one_back, build_two_back
 from torch import Tensor
 from torch.nn.functional import pad
 
+from library import CHANNELS, COLLECTOR_DELAY, TURNS, answer_reading, build_turn_taker
+from modsnn.central import MemoryBlock
 from modsnn.core import Component, simulate
-from modsnn.networks import MemoryBlock
-from tasks import NOT_SCORED, PatternStreamTask, TurnTask
+from tasks import NOT_SCORED
 from tasks.bursts import random_starts
+from tasks.memory import PatternStreamTask, TurnTask
 from training import recent_counts
 
 HERE = Path(__file__).parent
@@ -47,19 +41,18 @@ def load_turn_taker(config: dict) -> MemoryBlock:
             f"The turn-taker was trained with a different {', '.join(changed)}. "
             f"Train again: python {HERE / 'train.py'}"
         )
-    turn_taker = build_turn_taker(config)
+    turn_taker = build_turn_taker(config["turn_taker"])
     turn_taker.load_state_dict(torch.load(weights))
     return turn_taker.requires_grad_(False)
 
 
 def build_network(condition: str, groups: int, config: dict) -> Component:
-    unit = load_unit(config)
     if condition == "one_back":
-        return build_one_back(unit, groups, config)
+        return build_one_back(groups)
     turn_taker = load_turn_taker(config)
     if condition == "loop_cut":
         turn_taker.cut_loop()
-    return build_two_back(unit, turn_taker, groups, config)
+    return build_two_back(turn_taker, groups)
 
 
 def build_task(groups: int, gap: int, answer: dict, config: dict) -> PatternStreamTask:
@@ -186,9 +179,7 @@ def save_stream(answer: dict, config: dict) -> None:
 def main() -> None:
     config = yaml.safe_load((HERE / "config.yaml").read_text())
     load_turn_taker(config)
-    settings_path = (HERE / config["unit_folder"]).resolve() / "settings.yaml"
-    load_unit(config)
-    answer = yaml.safe_load(settings_path.read_text())  # the answer is read as in experiment 08
+    answer = answer_reading()
     rows, positions = test_networks(answer, config)
     with open(DATA / "results.csv", "w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0])

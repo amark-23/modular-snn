@@ -2,7 +2,7 @@
 
 import torch
 
-from tasks import StoreRecallTask, all_patterns
+from tasks.memory import StoreRecallTask, all_patterns
 
 
 def is_held_out(config: dict) -> torch.Tensor:

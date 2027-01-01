@@ -2,7 +2,7 @@ import torch
 
 from modsnn.modules import FeedforwardModule
 from modsnn.neurons import LIFNeuron
-from tasks import SpikeOrderTask
+from tasks.memory import SpikeOrderTask
 from training import SpikeCountLoss, Trainer, TrainingConfig, evaluate
 
 

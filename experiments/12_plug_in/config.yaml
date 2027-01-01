@@ -1,0 +1,37 @@
+port:
+  digits: 64
+  input_ports: 2       # one of them stays empty
+
+words: 20              # of each fake ear, with random codes
+at_least: 8            # digits that must differ before two items count as different
+
+# Wires of a switch that one line of the port drives. calibrate.py picks the best number
+calibration:
+  fan_out: [1, 2, 3, 4, 5, 6, 7, 8]
+  items_per_trial: 6
+  gap: 30
+  trials: 50
+  lowest_share: 0.97   # of digits handled correctly, for the least reliable measurement
+
+# An item is different if the counter spikes more than spike_threshold times in answer_steps.
+# A recalled line is active if it spikes more than line_threshold times in the burst
+reading:
+  answer_steps: 12
+  spike_threshold: 2.5
+  line_threshold: 2.5
+recall_steps: 24       # steps after the cue within which the recalled item must arrive
+
+gap: 40
+blocks:
+  - [store, 4]
+  - [hold, 4]
+  - [recall, 0]
+repeats: 2
+test_trials: 300
+differing_digits: [0, 1, 2, 4, 6, 7, 8, 9, 10, 12, 16, 32]
+
+seeds:
+  ear_a: 10
+  ear_b: 11
+  calibration: 1
+  test_trials: 2

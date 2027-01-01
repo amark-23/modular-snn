@@ -15,7 +15,8 @@ import yaml
 from network import build_network
 
 from modsnn.networks import Network
-from tasks import Batch, SpikeOrderTask
+from tasks import Batch
+from tasks.memory import SpikeOrderTask
 from training import SpikeCountLoss, Trainer, TrainingConfig, evaluate
 
 HERE = Path(__file__).parent

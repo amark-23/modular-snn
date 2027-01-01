@@ -2,7 +2,7 @@
 
 import torch
 
-from tasks import StoreRecallTask, all_patterns
+from tasks.memory import StoreRecallTask, all_patterns
 
 MOST_GROUPS_TO_LIST = 8
 RANDOM_PATTERNS = 10_000

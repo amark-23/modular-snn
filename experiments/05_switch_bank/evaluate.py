@@ -9,8 +9,8 @@ import yaml
 from blocks import build_bank, build_switch
 from task import build_task
 
+from modsnn.central import MemoryBlock
 from modsnn.core import simulate
-from modsnn.networks import MemoryBlock
 from training import evaluate_pattern
 
 HERE = Path(__file__).parent
